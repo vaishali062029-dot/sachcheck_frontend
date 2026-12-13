@@ -1,0 +1,54 @@
+/**
+ * Cloudflare Workers config for the SachCheck AI frontend.
+ * Built by @opennextjs/cloudflare (Next.js 16 App Router on Workers).
+ * Reference: https://opennext.js.org/cloudflare/get-started
+ */
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sachcheck-frontend",
+  "main": ".open-next/worker.js",
+
+  // nodejs_compat is required by the adapter; the date must be >= 2024-09-23.
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+
+  // Static assets emitted by the OpenNext build. Do not rename the binding.
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+
+  // Required for cache revalidation; "service" must equal "name" above.
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "sachcheck-frontend"
+    }
+  ],
+
+  "observability": {
+    "enabled": true
+  },
+
+  /**
+   * Custom domain. Cloudflare creates the DNS record and certificate itself.
+   * Keep this COMMENTED OUT until sachcheck.tech is an active zone in this
+   * Cloudflare account, otherwise `deploy` fails. See DEPLOYMENT.md.
+   *
+   * "routes": [
+   *   { "pattern": "sachcheck.tech", "custom_domain": true },
+   *   { "pattern": "www.sachcheck.tech", "custom_domain": true }
+   * ]
+   */
+
+  /**
+   * NEXT_PUBLIC_API_BASE is inlined by Next at BUILD time, so it must be set as
+   * a build variable in the Cloudflare dashboard (Workers Builds -> "Build
+   * variables and secrets"), not here. It is intentionally not committed in a
+   * .env.production file, which stays git-ignored.
+   */
+  "vars": {}
+}
