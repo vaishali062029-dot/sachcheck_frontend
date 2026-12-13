@@ -11,6 +11,7 @@ import { SafeLink } from "@/components/common/safe-link";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ProgressTimeline } from "./progress-timeline";
+import { Disclosure } from "@/components/common/disclosure";
 import { ReportHeader } from "./report-header";
 import { ClaimCard } from "./claim-card";
 import { SourceIntelligence } from "./source-intelligence";
@@ -134,13 +135,16 @@ export function InvestigationView({ id }: { id: string }) {
   const claims = [...(inv.claims ?? [])].sort((a, b) => a.index - b.index);
 
   return (
-    <div className="space-y-8 print-expand">
+    <div className="space-y-6 print-expand sm:space-y-8">
       <ReportHeader inv={inv} />
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8">
         <div className="min-w-0">
-          <Tabs defaultValue="claims" className="gap-5">
-            <TabsList variant="line" className="no-print h-10 w-full justify-start gap-4 border-b border-border">
+          <Tabs defaultValue="claims" className="gap-4 sm:gap-5">
+            <TabsList
+              variant="line"
+              className="no-print h-11 w-full justify-start gap-4 overflow-x-auto overflow-y-hidden border-b border-border [scrollbar-width:none]"
+            >
               <TabsTrigger value="claims" className="flex-none px-1">
                 <FileText /> Claims <span className="font-mono text-xs text-muted-foreground">{claims.length}</span>
               </TabsTrigger>
@@ -151,7 +155,7 @@ export function InvestigationView({ id }: { id: string }) {
                 <Network /> Knowledge graph
               </TabsTrigger>
             </TabsList>
-            <TabsContent value="claims" className="space-y-5">
+            <TabsContent value="claims" className="space-y-4 sm:space-y-5">
               {claims.length === 0 ? (
                 <p className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
                   No check-worthy factual claims were found in this input. Opinions, greetings and questions are not
@@ -173,6 +177,22 @@ export function InvestigationView({ id }: { id: string }) {
         <aside className="space-y-6">
           <SubmissionPanel inv={inv} />
           <SignalsPanel signals={inv.signals ?? []} />
+          <section className="rounded-lg border border-border bg-card px-5">
+            <Disclosure
+              buttonClassName="py-3"
+              summary={
+                <span className="flex items-baseline justify-between gap-3">
+                  <span className="text-sm font-medium">Investigation timeline</span>
+                  <span className="font-mono text-[0.65rem] text-muted-foreground">
+                    {(inv.progress ?? []).length} events
+                  </span>
+                </span>
+              }
+              panelClassName="pb-4"
+            >
+              <ProgressTimeline status={inv.status} events={inv.progress ?? []} compact />
+            </Disclosure>
+          </section>
           <IntegrationsPanel inv={inv} />
         </aside>
       </div>

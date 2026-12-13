@@ -75,26 +75,26 @@ export function ReportHeader({ inv }: { inv: Investigation }) {
 
   return (
     <header className="overflow-hidden rounded-lg border border-border bg-card">
-      <div className="relative p-5 sm:p-7">
+      <div className="relative p-4 sm:p-7">
         <span className={cn("absolute inset-x-0 top-0 h-px", vs.dot)} aria-hidden />
-        <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:flex-wrap">
           <div className="space-y-1">
             <p className="eyebrow">Overall assessment</p>
             <div className="pt-1">
               <VerdictBadge verdict={inv.overall_verdict} size="lg" hindi={inv.output_language === "hi"} />
             </div>
           </div>
-          <div className="no-print flex flex-wrap gap-2">
-            <Button variant="outline" size="sm" onClick={() => void download()} disabled={downloading}>
+          <div className="no-print grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap">
+            <Button variant="outline" size="sm" className="h-10 sm:h-8" onClick={() => void download()} disabled={downloading}>
               {downloading ? <Loader2 className="animate-spin" /> : <Download />} Download report
             </Button>
-            <Button variant="outline" size="sm" onClick={() => window.print()}>
+            <Button variant="outline" size="sm" className="h-10 sm:h-8" onClick={() => window.print()}>
               <Printer /> Print / PDF
             </Button>
-            <Button variant="outline" size="sm" onClick={() => void copyLink()}>
+            <Button variant="outline" size="sm" className="h-10 sm:h-8" onClick={() => void copyLink()}>
               <Link2 /> Copy link
             </Button>
-            <Button variant="destructive" size="sm" onClick={() => setConfirmOpen(true)}>
+            <Button variant="destructive" size="sm" className="h-10 sm:h-8" onClick={() => setConfirmOpen(true)}>
               <Trash2 /> Delete
             </Button>
           </div>
@@ -103,16 +103,17 @@ export function ReportHeader({ inv }: { inv: Investigation }) {
         {inv.source_title && (
           <p className="mt-5 text-sm text-muted-foreground">{inv.source_title}</p>
         )}
-        <p className="mt-3 max-w-4xl font-display text-xl leading-snug tracking-tight sm:text-2xl">
+        <h1 className="mt-3 max-w-4xl font-display text-xl leading-snug tracking-tight break-words sm:text-2xl">
+          <span className="sr-only">Investigation report: </span>
           {inv.overall_summary || "No overall summary was produced for this investigation."}
-        </p>
+        </h1>
 
         <div className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-border bg-border sm:grid-cols-4">
           {VERDICTS.map((v) => {
             const s = verdictStyle(v);
             const n = inv.counts?.[v] ?? 0;
             return (
-              <div key={v} className="bg-card px-4 py-3">
+              <div key={v} className="bg-card px-3 py-2.5 sm:px-4 sm:py-3">
                 <p className="flex items-center gap-1.5 font-mono text-[0.62rem] uppercase tracking-widest text-muted-foreground">
                   <span className={cn("size-1.5 rounded-full", s.dot)} /> {s.label}
                 </p>
@@ -139,7 +140,7 @@ export function ReportHeader({ inv }: { inv: Investigation }) {
           ["Created", formatDateTime(inv.created_at)],
           ["Investigation ID", inv.id],
         ].map(([k, v]) => (
-          <div key={k} className="min-w-0 bg-card px-5 py-3">
+          <div key={k} className="min-w-0 bg-card px-4 py-3 sm:px-5">
             <dt className="eyebrow">{k}</dt>
             <dd className="mt-1 truncate font-mono text-xs text-foreground/90" title={v}>
               {v}

@@ -3,8 +3,8 @@ import { LogoMark } from "./logo";
 
 export function SiteFooter() {
   return (
-    <footer className="no-print mt-24 border-t border-border">
-      <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-10 sm:px-6 md:flex-row md:items-start md:justify-between">
+    <footer className="no-print mt-12 border-t border-border md:mt-24">
+      <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8 sm:px-6 md:flex-row md:py-10 md:items-start md:justify-between">
         <div className="max-w-md space-y-3">
           <div className="flex items-center gap-2">
             <LogoMark className="size-6" />

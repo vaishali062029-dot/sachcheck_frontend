@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "History" };
 
 export default function HistoryPage() {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
       <PageHeader
         eyebrow="Case files"
         title="Investigation history"
@@ -15,7 +15,7 @@ export default function HistoryPage() {
         actions={
           <Link
             href="/investigate"
-            className="inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-cyan-300"
+            className="inline-flex h-11 shrink-0 items-center whitespace-nowrap rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground outline-none transition-colors hover:bg-cyan-300 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background md:h-9"
           >
             New investigation
           </Link>

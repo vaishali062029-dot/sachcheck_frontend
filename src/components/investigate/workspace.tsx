@@ -19,7 +19,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { createInvestigation, extractFromImage, extractFromUrl, safeHref } from "@/lib/api";
 import type { ExtractResponse, OutputLanguage } from "@/lib/types";
 import { SAMPLE_INPUTS } from "./samples";
@@ -31,9 +30,9 @@ const MAX_FILE_BYTES = 5 * 1024 * 1024;
 const ACCEPTED_TYPES = ["image/png", "image/jpeg", "image/webp"];
 type Mode = "text" | "url" | "image";
 
-const LANG_ITEMS = [
-  { value: "en", label: "English" },
-  { value: "hi", label: "हिन्दी (Hindi)" },
+const LANG_ITEMS: { value: OutputLanguage; label: string; hint: string }[] = [
+  { value: "en", label: "English", hint: "Explain the verdict in English" },
+  { value: "hi", label: "हिन्दी", hint: "Explain the verdict in Hindi" },
 ];
 
 function errMsg(e: unknown) {
@@ -66,6 +65,7 @@ export function InvestigateWorkspace() {
   const [imgError, setImgError] = useState<string | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     return () => {
@@ -165,42 +165,23 @@ export function InvestigateWorkspace() {
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
-      <div className="min-w-0 self-start rounded-lg border border-border bg-card">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 sm:gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div ref={formRef} className="min-w-0 scroll-mt-20 self-start rounded-xl border border-border bg-card shadow-[0_1px_0_0_rgb(255_255_255/0.03)_inset]">
         <Tabs value={mode} onValueChange={(v) => setMode(v as Mode)} className="gap-0">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
-            <TabsList className="h-9">
-              <TabsTrigger value="text" className="px-3">
+          <div className="flex flex-col gap-3 border-b border-border p-3 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-3">
+            <TabsList aria-label="Input type" className="grid h-11 w-full grid-cols-3 sm:flex sm:h-9 sm:w-auto">
+              <TabsTrigger value="text" className="h-full px-3">
                 <FileText /> Text
               </TabsTrigger>
-              <TabsTrigger value="url" className="px-3">
+              <TabsTrigger value="url" className="h-full px-3">
                 <Link2 /> URL
               </TabsTrigger>
-              <TabsTrigger value="image" className="px-3">
-                <ImageIcon /> Screenshot
+              <TabsTrigger value="image" className="h-full px-3">
+                <ImageIcon /> <span className="sm:hidden">Image</span>
+                <span className="hidden sm:inline">Screenshot</span>
               </TabsTrigger>
             </TabsList>
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-muted-foreground">Explain in</span>
-              <Select
-                items={LANG_ITEMS}
-                value={lang}
-                onValueChange={(v) => {
-                  if (v === "en" || v === "hi") setLang(v);
-                }}
-              >
-                <SelectTrigger className="h-8 min-w-36" aria-label="Output language">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {LANG_ITEMS.map((l) => (
-                    <SelectItem key={l.value} value={l.value}>
-                      {l.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+            <LanguageSelector value={lang} onChange={setLang} />
           </div>
 
           <TabsContent value="text" className="p-4 sm:p-5">
@@ -212,7 +193,7 @@ export function InvestigateWorkspace() {
               value={text}
               onChange={(e) => setText(e.target.value.slice(0, MAX_CHARS))}
               placeholder="Paste a WhatsApp forward, a social media post or a claim you want investigated…"
-              className="mt-2 min-h-64 resize-y bg-background/50 text-[0.95rem] leading-relaxed"
+              className="mt-2 min-h-40 resize-y bg-background/50 text-base leading-relaxed sm:min-h-64 sm:text-[0.95rem]"
             />
             <CharCounter n={text.length} />
           </TabsContent>
@@ -236,11 +217,11 @@ export function InvestigateWorkspace() {
                     if (e.key === "Enter") void fetchArticle();
                   }}
                   placeholder="https://example.com/news/article"
-                  className="h-10 bg-background/50 font-mono text-sm"
+                  className="h-11 bg-background/50 font-mono text-base sm:h-10 sm:text-sm"
                 />
                 <Button
                   variant="outline"
-                  className="h-10 px-4"
+                  className="h-11 px-4 sm:h-10"
                   onClick={() => void fetchArticle()}
                   disabled={!urlValid || urlLoading}
                 >
@@ -259,7 +240,7 @@ export function InvestigateWorkspace() {
                   id="url-text"
                   value={urlText}
                   onChange={(e) => setUrlText(e.target.value.slice(0, MAX_CHARS))}
-                  className="mt-2 min-h-56 resize-y bg-background/50 leading-relaxed"
+                  className="mt-2 min-h-48 resize-y bg-background/50 text-base leading-relaxed sm:min-h-56 sm:text-sm"
                 />
                 <CharCounter n={urlText.length} />
               </div>
@@ -294,12 +275,15 @@ export function InvestigateWorkspace() {
                   pickFile(e.dataTransfer.files?.[0]);
                 }}
                 className={cn(
-                  "flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed px-6 py-14 text-center transition-colors outline-none focus-visible:border-cyan-300",
+                  "flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed px-6 py-10 text-center sm:py-14 transition-colors outline-none focus-visible:border-cyan-300",
                   dragOver ? "border-cyan-300 bg-cyan-400/5" : "border-border hover:border-muted-foreground/50",
                 )}
               >
                 <Upload className="size-6 text-cyan-300" />
-                <p className="mt-3 text-sm">Drop a screenshot here, or click to browse</p>
+                <p className="mt-3 text-sm">
+                  <span className="sm:hidden">Tap to choose a screenshot</span>
+                  <span className="hidden sm:inline">Drop a screenshot here, or click to browse</span>
+                </p>
                 <p className="mt-1 font-mono text-xs text-muted-foreground">PNG · JPEG · WebP · max 5 MB</p>
               </div>
             ) : (
@@ -312,7 +296,7 @@ export function InvestigateWorkspace() {
                   <button
                     type="button"
                     onClick={clearFile}
-                    className="absolute right-2 top-2 inline-flex size-7 items-center justify-center rounded-md border border-border bg-background/90 text-muted-foreground hover:text-foreground"
+                    className="absolute right-2 top-2 inline-flex size-10 items-center sm:size-8 justify-center rounded-md border border-border bg-background/90 text-muted-foreground hover:text-foreground"
                     aria-label="Remove image"
                   >
                     <X className="size-4" />
@@ -327,7 +311,7 @@ export function InvestigateWorkspace() {
                       <p className="text-sm text-muted-foreground">
                         Extract the text first so you can correct OCR mistakes — or verify the image directly.
                       </p>
-                      <Button variant="outline" onClick={() => void runOcr()} disabled={imgLoading}>
+                      <Button variant="outline" className="h-11 sm:h-9" onClick={() => void runOcr()} disabled={imgLoading}>
                         {imgLoading ? <Loader2 className="animate-spin" /> : <ScanText />} Extract text
                       </Button>
                     </div>
@@ -341,7 +325,7 @@ export function InvestigateWorkspace() {
                         id="ocr-text"
                         value={imgText}
                         onChange={(e) => setImgText(e.target.value.slice(0, MAX_CHARS))}
-                        className="mt-2 min-h-48 resize-y bg-background/50 leading-relaxed"
+                        className="mt-2 min-h-48 resize-y bg-background/50 text-base leading-relaxed sm:text-sm"
                       />
                       <CharCounter n={imgText.length} />
                     </>
@@ -360,11 +344,17 @@ export function InvestigateWorkspace() {
           </TabsContent>
         </Tabs>
 
-        <div className="flex flex-col gap-3 border-t border-border px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-          <p className="text-xs text-muted-foreground">
-            Analysis runs asynchronously; you&apos;ll see each stage live. Typical run: under a minute.
+        <div className="flex flex-col-reverse gap-3 border-t border-border p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+          <p className="text-center text-xs leading-relaxed text-muted-foreground sm:text-left">
+            Runs in the background — you&apos;ll watch each stage live. Typically 1–2 minutes.
           </p>
-          <Button size="lg" className="h-10 px-5" disabled={!canSubmit} onClick={() => void submit()}>
+          <Button
+            size="lg"
+            className="h-12 w-full text-base font-semibold sm:h-10 sm:w-auto sm:px-5 sm:text-sm"
+            disabled={!canSubmit}
+            aria-busy={submitting}
+            onClick={() => void submit()}
+          >
             {submitting ? <Loader2 className="animate-spin" /> : null}
             {submitting ? "Starting investigation…" : "Investigate"}
             {!submitting && <ArrowRight />}
@@ -377,24 +367,27 @@ export function InvestigateWorkspace() {
         )}
       </div>
 
-      <aside className="space-y-6">
-        <div className="rounded-lg border border-border bg-card p-5">
-          <p className="eyebrow flex items-center gap-1.5">
+      <aside className="min-w-0 space-y-6">
+        <section aria-labelledby="samples-heading" className="lg:rounded-xl lg:border lg:border-border lg:bg-card lg:p-5">
+          <p id="samples-heading" className="eyebrow flex items-center gap-1.5">
             <Sparkles className="size-3 text-cyan-300" /> Try a sample input
           </p>
           <p className="mt-2 text-xs text-muted-foreground">
             Real-world style forwards to test with. These are inputs only — the verdict comes from live analysis.
           </p>
-          <ul className="mt-4 space-y-2">
+          <ul className="-mx-4 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:mt-4 lg:flex lg:flex-col lg:gap-2">
             {SAMPLE_INPUTS.map((s) => (
-              <li key={s.id}>
+              <li key={s.id} className="w-[78%] max-w-72 shrink-0 snap-start sm:w-auto sm:max-w-none">
                 <button
                   type="button"
                   onClick={() => {
                     setMode("text");
                     setText(s.text);
+                    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                    formRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+                    toast.success(`Sample loaded: ${s.label}`, { duration: 1800 });
                   }}
-                  className="group w-full rounded-md border border-border bg-background/40 p-3 text-left transition-colors hover:border-cyan-400/40 hover:bg-secondary"
+                  className="group h-full min-h-24 w-full rounded-lg border border-border bg-card p-3.5 text-left transition-colors hover:border-cyan-400/40 hover:bg-secondary lg:bg-background/40"
                 >
                   <span className="flex items-center justify-between gap-2">
                     <span className="text-sm text-foreground">{s.label}</span>
@@ -407,8 +400,8 @@ export function InvestigateWorkspace() {
               </li>
             ))}
           </ul>
-        </div>
-        <div className="rounded-lg border border-border p-5 text-xs leading-relaxed text-muted-foreground">
+        </section>
+        <div className="hidden rounded-xl border border-border p-5 text-xs leading-relaxed text-muted-foreground sm:block">
           <p className="eyebrow mb-2">What happens next</p>
           <ol className="list-decimal space-y-1.5 pl-4">
             <li>Check-worthy claims are extracted from your input.</li>
@@ -417,6 +410,38 @@ export function InvestigateWorkspace() {
           </ol>
         </div>
       </aside>
+    </div>
+  );
+}
+
+/** Two-option output-language toggle (radiogroup) — one tap instead of a dropdown, comfortable one-handed. */
+function LanguageSelector({ value, onChange }: { value: OutputLanguage; onChange: (v: OutputLanguage) => void }) {
+  return (
+    <div className="flex items-center justify-between gap-3 sm:justify-end">
+      <span id="lang-label" className="text-xs text-muted-foreground">
+        Explain verdict in
+      </span>
+      <div role="radiogroup" aria-labelledby="lang-label" className="inline-flex rounded-lg border border-border bg-background/50 p-0.5">
+        {LANG_ITEMS.map((l) => {
+          const active = value === l.value;
+          return (
+            <button
+              key={l.value}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              title={l.hint}
+              onClick={() => onChange(l.value)}
+              className={cn(
+                "h-10 min-w-16 rounded-md px-3 text-sm transition-colors sm:h-8",
+                active ? "bg-secondary font-medium text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {l.label}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -436,7 +461,7 @@ function CharCounter({ n }: { n: number }) {
 
 function InlineError({ message }: { message: string }) {
   return (
-    <p className="mt-2 flex items-start gap-2 rounded-md border border-rose-500/30 bg-rose-500/5 px-3 py-2 text-sm text-rose-200">
+    <p role="alert" className="mt-2 flex items-start gap-2 rounded-md border border-rose-500/30 bg-rose-500/5 px-3 py-2 text-sm text-rose-200">
       <AlertTriangle className="mt-0.5 size-4 shrink-0" />
       <span>{message}</span>
     </p>

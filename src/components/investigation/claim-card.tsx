@@ -7,6 +7,7 @@ import { VerdictBadge } from "@/components/common/verdict-badge";
 import { QualifierChip } from "@/components/common/qualifier-chip";
 import { ConfidenceMeter } from "@/components/common/confidence-meter";
 import { EvidenceCard } from "./evidence-card";
+import { Disclosure } from "@/components/common/disclosure";
 import { languageLabel, verdictStyle } from "@/lib/verdict";
 import { cn } from "@/lib/utils";
 
@@ -53,7 +54,7 @@ export function ClaimCard({ claim, defaultOpen = false }: { claim: Claim; defaul
     >
       <div className="relative">
         <span className={cn("absolute inset-y-0 left-0 w-0.5", vs.dot)} aria-hidden />
-        <div className="p-5 pl-6 sm:p-6 sm:pl-7">
+        <div className="p-4 pl-5 sm:p-6 sm:pl-7">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono text-xs text-cyan-300">CLAIM {String(claim.index + 1).padStart(2, "0")}</span>
             <span className="font-mono text-[0.65rem] uppercase tracking-wider text-muted-foreground">
@@ -125,7 +126,7 @@ export function ClaimCard({ claim, defaultOpen = false }: { claim: Claim; defaul
           type="button"
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
-          className="no-print flex w-full items-center justify-between gap-3 border-t border-border px-5 py-3 text-left text-sm transition-colors hover:bg-secondary/50 sm:px-6"
+          className="no-print flex min-h-12 w-full items-center justify-between gap-3 border-t border-border px-4 py-3 text-left text-sm transition-colors hover:bg-secondary/50 sm:px-6"
         >
           <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span className="text-foreground">Evidence comparison</span>
@@ -137,7 +138,7 @@ export function ClaimCard({ claim, defaultOpen = false }: { claim: Claim; defaul
         </button>
       </div>
 
-      <div className={cn("border-t border-border bg-background/30 p-4 sm:p-6", !open && "hidden print:block")}>
+      <div className={cn("border-t border-border bg-background/30 p-3 sm:p-6", !open && "hidden print:block")}>
         {claim.evidence.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             No evidence was retrieved for this claim. The verdict reflects that absence — see &ldquo;what is still
@@ -145,11 +146,23 @@ export function ClaimCard({ claim, defaultOpen = false }: { claim: Claim; defaul
           </p>
         ) : (
           <>
-            <div className="grid gap-6 lg:grid-cols-2">
-              <EvidenceColumn title="Supporting" tone="emerald" items={groups.supporting} size={size} />
-              <EvidenceColumn title="Contradicting" tone="rose" items={groups.contradicting} size={size} />
+            <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
+              <EvidenceColumn
+                title="Supporting"
+                tone="emerald"
+                items={groups.supporting}
+                size={size}
+                defaultOpen={claim.verdict === "TRUE" || claim.verdict === "MISLEADING" || groups.supporting.length > 0 && groups.supporting.length <= 2}
+              />
+              <EvidenceColumn
+                title="Contradicting"
+                tone="rose"
+                items={groups.contradicting}
+                size={size}
+                defaultOpen={claim.verdict === "FALSE" || claim.verdict === "MISLEADING" || groups.contradicting.length > 0 && groups.contradicting.length <= 2}
+              />
             </div>
-            <div className="mt-6">
+            <div className="mt-4 lg:mt-6">
               <EvidenceColumn title="Context" tone="amber" items={groups.context} size={size} grid />
             </div>
             {groups.unrelated.length > 0 && (
@@ -178,37 +191,70 @@ export function ClaimCard({ claim, defaultOpen = false }: { claim: Claim; defaul
   );
 }
 
+const INITIAL_VISIBLE = 3;
+
 function EvidenceColumn({
   title,
   tone,
   items,
   size,
   grid = false,
+  defaultOpen = false,
 }: {
   title: string;
   tone: "emerald" | "rose" | "amber";
   items: Evidence[];
   size: (e: Evidence) => number;
   grid?: boolean;
+  defaultOpen?: boolean;
 }) {
+  const [showAll, setShowAll] = useState(false);
   const dot = { emerald: "bg-emerald-400", rose: "bg-rose-400", amber: "bg-amber-400" }[tone];
+  const visible = showAll ? items : items.slice(0, INITIAL_VISIBLE);
+  const hidden = items.length - visible.length;
   return (
-    <section>
-      <h4 className="mb-3 flex items-center gap-2 font-mono text-[0.68rem] uppercase tracking-[0.14em] text-muted-foreground">
-        <span className={cn("size-1.5 rounded-full", dot)} /> {title}
-        <span className="text-foreground/60">({items.length})</span>
-      </h4>
-      {items.length === 0 ? (
-        <p className="rounded-md border border-dashed border-border px-3 py-4 text-center text-xs text-muted-foreground">
-          No {title.toLowerCase()} evidence found.
-        </p>
-      ) : (
-        <div className={cn("grid gap-3", grid && "lg:grid-cols-2")}>
-          {items.map((e) => (
-            <EvidenceCard key={e.id} evidence={e} groupSize={size(e)} />
-          ))}
-        </div>
-      )}
+    <section className="min-w-0 rounded-lg border border-border/70 bg-card/40 px-3 sm:px-4">
+      <Disclosure
+        defaultOpen={defaultOpen && items.length > 0}
+        buttonClassName="rounded-sm py-2"
+        panelClassName="pb-3 sm:pb-4"
+        summary={
+          <h4 className="flex items-center gap-2 font-mono text-[0.7rem] uppercase tracking-[0.14em] text-muted-foreground">
+            <span className={cn("size-2 rounded-full", dot)} aria-hidden /> {title} evidence
+            <span className="rounded-full bg-secondary px-1.5 py-0.5 text-[0.65rem] text-foreground/80">{items.length}</span>
+          </h4>
+        }
+      >
+        {items.length === 0 ? (
+          <p className="rounded-md border border-dashed border-border px-3 py-4 text-center text-xs text-muted-foreground">
+            No {title.toLowerCase()} evidence found.
+          </p>
+        ) : (
+          <>
+            <div className={cn("grid gap-3", grid && "lg:grid-cols-2")}>
+              {visible.map((e) => (
+                <EvidenceCard key={e.id} evidence={e} groupSize={size(e)} />
+              ))}
+              {/* hidden items are still printed in full */}
+              {!showAll &&
+                items.slice(INITIAL_VISIBLE).map((e) => (
+                  <div key={e.id} className="hidden print:block">
+                    <EvidenceCard evidence={e} groupSize={size(e)} />
+                  </div>
+                ))}
+            </div>
+            {(hidden > 0 || showAll) && items.length > INITIAL_VISIBLE && (
+              <button
+                type="button"
+                onClick={() => setShowAll((s) => !s)}
+                className="no-print mt-3 h-10 w-full rounded-md border border-border text-xs text-cyan-300 transition-colors hover:bg-secondary"
+              >
+                {showAll ? "Show fewer" : `Show ${hidden} more ${title.toLowerCase()} source${hidden > 1 ? "s" : ""}`}
+              </button>
+            )}
+          </>
+        )}
+      </Disclosure>
     </section>
   );
 }

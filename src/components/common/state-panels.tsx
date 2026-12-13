@@ -86,10 +86,10 @@ export function PageHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-4 border-b border-border pb-6 md:flex-row md:items-end md:justify-between">
+    <div className="flex flex-col gap-4 border-b border-border pb-5 sm:pb-6 md:flex-row md:items-end md:justify-between">
       <div className="space-y-2">
         {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-        <h1 className="font-display text-3xl tracking-tight sm:text-4xl">{title}</h1>
+        <h1 className="text-balance font-display text-[1.75rem] leading-tight tracking-tight sm:text-4xl">{title}</h1>
         {description && <p className="max-w-2xl text-sm text-muted-foreground sm:text-base">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}

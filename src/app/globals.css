@@ -105,7 +105,39 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-padding-top: 4.5rem; /* anchored jumps clear the sticky header */
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
 @layer utilities {
+  /* collapsible <details> sections: hide default marker, rotate our chevron */
+  .disclosure > summary {
+    list-style: none;
+  }
+  .disclosure > summary::-webkit-details-marker {
+    display: none;
+  }
+  .disclosure[open] > summary .disclosure-chevron {
+    transform: rotate(180deg);
+  }
   .bg-grid {
     background-image:
       linear-gradient(to right, rgb(148 163 184 / 0.05) 1px, transparent 1px),
